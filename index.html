@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Arcade</title>
-<meta name="description" content="A little arcade of homemade games.">
+<meta name="description" content="A little arcade of homemade games and tools.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#d8342b">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
@@ -24,7 +24,7 @@ b{display:block;font:400 22px/1.15 Bungee,Impact,sans-serif;padding:12px 16px 0}
 span{display:block;padding:4px 16px 16px}
 @media(prefers-reduced-motion:reduce){a{transition:none}}
 </style></head><body>
-<header><h1>Arcade</h1><p>Homemade games. Pick one and play.</p></header>
+<header><h1>Arcade</h1><p>Homemade games and tools. Pick one and go.</p></header>
 <main><section id="game"><h2>Games</h2><div class="grid"></div></section><section id="tool"><h2>Tools</h2><div class="grid"></div></section></main>
 <script src="games.js"></script>
 <script>
@@ -33,7 +33,7 @@ for (const kind of ["game", "tool"]) {
   sec.hidden = !list.length;
   for (const g of list) {
     const a = document.createElement("a"), i = document.createElement("img"), b = document.createElement("b"), s = document.createElement("span");
-    a.href = g.folder + "/"; i.src = "covers/" + g.cover; i.alt = ""; b.textContent = g.name; s.textContent = g.about;
+    a.href = g.url || g.folder + "/"; i.src = "covers/" + g.cover; i.alt = ""; b.textContent = g.name; s.textContent = g.about;
     a.append(i, b, s); sec.querySelector(".grid").append(a);
   }
 }
