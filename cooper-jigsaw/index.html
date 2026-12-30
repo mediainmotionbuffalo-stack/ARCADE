@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Cooper &amp; Jigsaw</title>
+<meta name="claude:search" content="A cartoon side-scrolling platform game starring two dogs, a rust-colored one and a silver-gray one, on a quest to win back their toys from a grumpy vacuum. Six worlds with bosses, smashable crates, a spin attack, power-ups, hidden puzzle pieces, outfits to win and a secret level. Bright, bouncy, with touch and keyboard controls.">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#33210f;--sun:#ffc93c;--red:#e5483a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
+html,body{height:100%;margin:0;overflow:hidden;background:#6cc5f0;color:var(--ink);font:700 17px/1.4 Nunito,system-ui,sans-serif;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+button{font:400 20px/1.05 "Lilita One",Nunito,sans-serif;color:var(--ink);border:3px solid var(--ink);border-radius:18px;background:var(--sun);min-height:48px;padding:10px 20px;box-shadow:0 5px 0 var(--ink);cursor:pointer}
+button:active{transform:translateY(3px);box-shadow:0 2px 0 var(--ink)}button:focus-visible{outline:4px solid #fff}button:disabled{opacity:.6;cursor:default}
+.alt{background:#fff}.row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}.l{justify-content:flex-start;gap:8px}
+h1{font:400 clamp(52px,15vmin,104px)/.92 "Lilita One",sans-serif;margin:0;color:#fff;-webkit-text-stroke:10px var(--ink);paint-order:stroke fill;text-shadow:0 7px 0 var(--ink)}
+h2{font:400 34px/1.05 "Lilita One",sans-serif;margin:0}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<canvas id="c" aria-label="Cooper and Jigsaw platform game"></canvas>
+<style>
+.panel{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;text-align:center;padding:9vh 20px 24px;gap:14px;touch-action:none}.panel p{margin:0;max-width:36ch}
+#title .low{margin-top:auto;display:flex;flex-direction:column;gap:12px;align-items:center;background:#fff;border:4px solid var(--ink);border-radius:24px;padding:16px 20px;max-width:440px}
+#card{justify-content:center;padding:16px;background:#33210f66}#card>.box{background:#fff;border:4px solid var(--ink);border-radius:26px;padding:20px 22px;width:100%;max-width:380px;display:grid;gap:12px;justify-items:center;max-height:96vh;overflow:auto}
+.res{display:grid;gap:8px;justify-items:start}.res div{display:flex;align-items:center;gap:6px}.new{background:var(--sun);border:3px solid var(--ink);border-radius:12px;padding:6px 14px}
+#cap{justify-content:flex-end;padding:16px}#cap div{background:#fff;border:4px solid var(--ink);border-radius:24px;padding:18px 20px;max-width:560px;display:grid;gap:14px;justify-items:center;font-size:19px}
+</style>
+<section class="panel" id="title"><h1>Cooper<br>&amp; Jigsaw</h1><div class="low"><p>The Vacuum stole the Golden Tennis Ball. Go get it back!</p><div class="row"><button id="play">Play</button><button id="again" class="alt" hidden>Watch the story</button></div></div></section>
+<section class="panel" id="cap" hidden><div><p id="capt"></p><span class="row"><button id="caps" class="alt">Skip</button><button id="capn">Next</button></span></div></section>
+<style>
+#hud{position:fixed;top:10px;left:10px;right:10px;display:flex;gap:6px;align-items:center;pointer-events:none}
+.pill{background:#fff;border:3px solid var(--ink);border-radius:16px;min-height:42px;padding:3px 9px;display:flex;align-items:center;gap:5px;font:400 19px "Lilita One",sans-serif;white-space:nowrap}.pill svg,.pill img{width:22px;height:22px;object-fit:contain}
+#pause{pointer-events:auto;width:44px;min-height:44px;padding:0;background:#fff;box-shadow:none;border-radius:16px;display:grid;place-items:center;margin-left:auto}#pause svg{width:22px}
+#bossbar{position:fixed;top:62px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:14px;padding:6px 14px;display:flex;gap:10px;align-items:center;white-space:nowrap}#bossbar span{display:flex;gap:4px}#bossbar i{width:18px;height:18px;border-radius:50%;background:#ffffff33;border:2px solid #fff}#bossbar i.on{background:var(--red)}
+#toast{position:fixed;top:112px;left:50%;transform:translateX(-50%);background:#fff;border:3px solid var(--ink);border-radius:14px;padding:6px 14px;width:max-content;max-width:88vw;text-align:center;opacity:0;transition:opacity .25s;pointer-events:none;z-index:5}#toast.show{opacity:1}
+#tq{--v:0%;position:fixed;z-index:2;left:138px;bottom:106px;width:66px;height:66px;min-height:0;padding:0;border-radius:50%;box-shadow:none;background:conic-gradient(#6fc04a var(--v),#ffffffb0 0);touch-action:none}#tq i{position:absolute;inset:5px;border-radius:50%;border:2.5px solid var(--ink);background:#bfe6fa url(sprites/tequila-stand.webp) no-repeat 88% 4%/170%;filter:grayscale(.9);opacity:.75}#tq.ready{background:#ffc93c;animation:pop .7s infinite alternate ease-in-out}#tq.ready i{filter:none;opacity:1}@keyframes pop{to{transform:scale(1.13)}}
+@media(orientation:landscape){#tq{left:50%;margin-left:-72px;bottom:16px}}
+#pad{position:fixed;left:0;right:0;bottom:0;height:0;touch-action:none}
+.key{position:absolute;touch-action:none;width:74px;height:74px;border-radius:50%;border:4px solid var(--ink);background:#ffffffd9;display:grid;place-items:center;font:400 17px "Lilita One",sans-serif}.key svg{width:32px;height:32px}.key.on{background:var(--sun);transform:scale(.94)}
+.key[data-k=left]{left:12px;bottom:26px}.key[data-k=right]{left:94px;bottom:26px}.key[data-k=down]{left:59px;bottom:102px;width:62px;height:62px}
+.key[data-k=jump]{right:12px;bottom:26px;width:90px;height:90px;background:#ffc93ce6}.key[data-k=spin]{right:110px;bottom:26px;width:76px;height:76px;background:#ff9a8dE6}.key[data-k=skill]{right:14px;bottom:126px;width:78px;height:78px;font-size:16px}.key[data-k=swap]{right:104px;bottom:114px;width:62px;height:62px;font-size:15px}
+@media(orientation:landscape){.key{width:66px;height:66px}.key[data-k=left],.key[data-k=right],.key[data-k=jump],.key[data-k=spin],.key[data-k=down],.key[data-k=skill],.key[data-k=swap]{bottom:14px}.key[data-k=right]{left:86px}.key[data-k=down]{left:160px}.key[data-k=jump]{width:82px;height:82px}.key[data-k=spin]{right:102px;width:70px;height:70px}.key[data-k=skill]{right:180px;width:70px;height:70px}.key[data-k=swap]{right:258px;width:58px;height:58px}}
+@media(min-width:700px) and (hover:hover){#pad{display:none}}
+</style>
+<div id="hud" hidden>
+<div class="pill" title="Hearts"><svg viewBox="0 0 24 24"><path d="M12 21C3 14 2 10 3 7c2-5 7-4 9 0 2-4 7-5 9 0 1 3 0 7-9 14z" fill="#e5483a" stroke="#33210f" stroke-width="2"/></svg><span id="hp">3</span></div>
+<div class="pill" title="Lives"><i class="m paw on"></i><span id="lv">5</span></div>
+<div class="pill" title="Biscuits"><img src="sprites/item-biscuit.webp" alt=""><span id="bis">0</span></div>
+<div class="pill" title="Puzzle pieces"><i class="m pz on"></i><span id="pcs">0/3</span></div>
+<button id="pause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z" fill="#33210f"/></svg></button></div>
+<div id="bossbar" hidden></div><div id="toast" role="status"></div>
+<button id="tq" aria-label="Call Tequila" hidden><i></i></button>
+<div id="pad" hidden><span class="key" data-k="left"><svg viewBox="0 0 24 24"><path d="M16 3 5 12l11 9z" fill="#33210f"/></svg></span><span class="key" data-k="right"><svg viewBox="0 0 24 24"><path d="m8 3 11 9-11 9z" fill="#33210f"/></svg></span><span class="key" data-k="down"><svg viewBox="0 0 24 24"><path d="m3 8 9 11 9-11z" fill="#33210f"/></svg></span><span class="key" data-k="swap">Swap</span><span class="key" data-k="skill" id="kSkill">Bounce</span><span class="key" data-k="spin">Spin</span><span class="key" data-k="jump">Jump</span></div>
+<style>
+.m{display:inline-block;width:20px;height:20px;border:2px solid var(--ink);background:#0002;flex:none}.m.paw{border-radius:50%}.m.box{border-radius:4px}.m.pz{border-radius:4px;transform:rotate(45deg) scale(.78)}.m.paw.on{background:radial-gradient(circle at 50% 62%,var(--ink) 27%,transparent 29%),radial-gradient(circle at 28% 34%,var(--ink) 11%,transparent 13%),radial-gradient(circle at 72% 34%,var(--ink) 11%,transparent 13%),radial-gradient(circle at 50% 22%,var(--ink) 11%,transparent 13%),var(--sun)}.m.box.on{background:linear-gradient(135deg,#d99a55 44%,var(--ink) 44% 54%,#d99a55 54%)}.m.pz.on{background:var(--sun)}
+.full{position:fixed;inset:0;overflow-y:auto;touch-action:pan-y;background:#6cc5f0}.bar{position:sticky;top:0;z-index:3;background:#fff;border-bottom:4px solid var(--ink);padding:8px 12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center}.bar button{min-height:44px;font-size:17px;padding:8px 13px;box-shadow:0 3px 0 var(--ink)}
+.w{position:relative;min-height:226px;padding:14px 16px 20px;border-bottom:4px solid var(--ink);text-align:center}.w h3{margin:0 auto 10px;font:400 17px/1.2 "Lilita One",sans-serif;display:inline-block;background:#fff;border:3px solid var(--ink);border-radius:14px;padding:6px 16px}.w h3 b{display:block;font-size:24px;font-weight:400}
+.nodes{display:flex;justify-content:center;gap:26px;max-width:520px;margin:auto;position:relative}.nodes:has(.node+.node)::before{content:"";position:absolute;left:28%;right:28%;top:40px;border-top:8px dashed #fff}
+.node{position:relative;background:none;border:0;box-shadow:none;padding:0;width:150px;display:grid;justify-items:center;gap:5px;color:var(--ink)}.node:active{transform:none;box-shadow:none}.node .big{width:86px;height:86px;border-radius:50%;border:4px solid var(--ink);background:#fff;display:grid;place-items:center;font-size:27px;box-shadow:0 6px 0 var(--ink)}.node.done .big{background:var(--sun)}.node.boss .big{border-radius:22px}.node:disabled{opacity:1}.node:disabled .big{background:#c9ccd1;color:#5a5f66}.big svg{width:34px}.node em{font:900 15px/1.15 Nunito,sans-serif;background:#ffffffe0;border-radius:8px;padding:3px 8px;margin-top:6px}.ms{display:flex;gap:3px;background:#ffffffe0;border-radius:8px;padding:4px 6px}.ms .m{width:17px;height:17px}
+.me{position:absolute;width:64px;top:14px;left:-24px;animation:bob 1s infinite alternate ease-in-out}@keyframes bob{to{transform:translateY(-7px)}}
+.w.yard{background:linear-gradient(#8fd6f7 40%,#79c75d 40%)}.w.park{background:linear-gradient(#ffe9b0 34%,#5fae55 34%)}.w.beach{background:linear-gradient(#3fb3e6 42%,#f6dc9f 42%)}.w.snow{background:linear-gradient(#9cc4e6 36%,#f3f9ff 36%)}.w.vet{background:linear-gradient(#cdeee9 48%,#7ccac3 48%)}.w.home{background:linear-gradient(#8a5c84 46%,#b0483f 46%)}.w.dream{background:linear-gradient(#4a3790,#f3a6d8)}.w.lock{filter:saturate(.45)}
+#shelf{background:#ffe9c4}#shelf main{max-width:640px;margin:auto;padding:18px 16px 40px}#shelf ul{list-style:none;margin:12px 0 26px;padding:0;display:grid;gap:10px}#shelf li{display:flex;gap:12px;align-items:center;background:#fff;border:3px solid var(--ink);border-radius:18px;padding:8px 12px}#shelf li canvas{width:76px;height:76px;flex:none;border-radius:12px;background:#bfe6fa}#shelf li b{font:400 20px "Lilita One",sans-serif}.sm{min-height:44px;font-size:16px;padding:6px 13px;box-shadow:0 3px 0 var(--ink)}
+#toys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}#toys figure{margin:0;text-align:center;background:#a8703f;border:3px solid var(--ink);border-radius:16px;padding:8px 4px;color:#fff;font-size:14px;line-height:1.2}#toys canvas{width:72px;height:72px}#toys .no canvas{filter:brightness(0);opacity:.35}
+@media(max-height:480px){.panel{padding-top:14px;padding-bottom:12px;gap:6px}#title .low{padding:8px 16px;max-width:700px;gap:6px}h1{font-size:46px}#toast{top:100px}#card>.box{max-width:520px;padding:12px 18px;gap:8px}#cap div{padding:10px 18px;gap:8px;font-size:17px}}
+</style>
+<section class="full" id="map" hidden><div class="bar"><span class="pill"><i class="m paw on"></i><span id="lvs"></span></span><span class="pill"><img src="sprites/item-biscuit.webp" alt="Biscuits"><span id="unl"></span></span><span class="pill"><i class="m pz on"></i><span id="pct"></span></span><button id="toShelf">Prizes</button><button id="diff" class="alt"></button><button id="mute2" class="alt"></button><button id="home" class="alt">Title</button></div><div id="worlds"></div></section>
+<section class="full" id="shelf" hidden><div class="bar"><button id="fromShelf">Back to map</button><span class="pill"><img src="sprites/item-biscuit.webp" alt="Biscuits"><span id="bank2"></span></span></div><main><h2>Dress-up box</h2><ul id="prizes"></ul><h2>Rescued toys</h2><div id="toys"></div></main></section>
+<section class="panel" id="card" hidden><div class="box"><h2 id="ch"></h2><p id="cp"></p><div id="cx"></div><div class="row"><button id="cb"></button><button id="cq" class="alt"></button></div></div></section>
+<script src="levels.js"></script><script src="art.js"></script><script src="game.js"></script><script src="ui.js"></script>
+</body></html>

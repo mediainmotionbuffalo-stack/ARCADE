@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Arcade</title>
+<meta name="description" content="A little arcade of homemade games.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#d8342b">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--red:#d8342b;--ink:#231a2e;--gold:#ffc93c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:var(--red);color:var(--ink);font:700 17px/1.4 Nunito,system-ui,sans-serif}
+header{padding:26px 16px 30px;text-align:center;color:#fff}
+h1{margin:0;font:400 clamp(48px,14vw,104px)/1 Bungee,Impact,sans-serif;text-shadow:0 5px 0 var(--ink)}
+header p{margin:8px 0 0}
+main{background:var(--gold);border-top:6px solid var(--ink);padding:26px 16px 48px;min-height:70vh}
+section{max-width:1080px;margin:0 auto 34px}
+h2{font:400 26px/1.1 Bungee,Impact,sans-serif;margin:0 0 14px}
+.grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+a{display:block;color:inherit;text-decoration:none;background:#fff;border:4px solid var(--ink);border-radius:22px;overflow:hidden;box-shadow:0 7px 0 var(--ink);transition:transform .12s,box-shadow .12s}
+a:hover{transform:translateY(-3px);box-shadow:0 10px 0 var(--ink)}a:active{transform:translateY(5px);box-shadow:0 2px 0 var(--ink)}a:focus-visible{outline:5px solid #fff}
+img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;border-bottom:4px solid var(--ink);background:#6cc5f0}
+b{display:block;font:400 22px/1.15 Bungee,Impact,sans-serif;padding:12px 16px 0}
+span{display:block;padding:4px 16px 16px}
+@media(prefers-reduced-motion:reduce){a{transition:none}}
+</style></head><body>
+<header><h1>Arcade</h1><p>Homemade games. Pick one and play.</p></header>
+<main><section id="game"><h2>Games</h2><div class="grid"></div></section><section id="tool"><h2>Tools</h2><div class="grid"></div></section></main>
+<script src="games.js"></script>
+<script>
+for (const kind of ["game", "tool"]) {
+  const list = GAMES.filter(g => g.kind === kind), sec = document.getElementById(kind);
+  sec.hidden = !list.length;
+  for (const g of list) {
+    const a = document.createElement("a"), i = document.createElement("img"), b = document.createElement("b"), s = document.createElement("span");
+    a.href = g.folder + "/"; i.src = "covers/" + g.cover; i.alt = ""; b.textContent = g.name; s.textContent = g.about;
+    a.append(i, b, s); sec.querySelector(".grid").append(a);
+  }
+}
+</script></body></html>
